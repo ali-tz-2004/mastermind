@@ -22,7 +22,8 @@ export const showTapsellInterstitial = async (): Promise<void> => {
     }
 
     await TapsellAds.showInterstitial();
-  } catch {
+  } catch (error) {
     // Ads are optional; an unavailable ad must never interrupt the game flow.
+    console.warn("Tapsell interstitial was not shown", error);
   }
 };

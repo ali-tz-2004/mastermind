@@ -1,6 +1,7 @@
 package com.ali.tz.mastermind;
 
 import androidx.annotation.NonNull;
+import android.util.Log;
 
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -18,6 +19,7 @@ import ir.tapsell.plus.model.TapsellPlusErrorModel;
 
 @CapacitorPlugin(name = "TapsellAds")
 public class TapsellAdsPlugin extends Plugin {
+    private static final String TAG = "TapsellAdsPlugin";
     private boolean initialized;
 
     @Override
@@ -31,11 +33,13 @@ public class TapsellAdsPlugin extends Plugin {
             @Override
             public void onInitializeSuccess(AdNetworks adNetworks) {
                 initialized = true;
+                Log.i(TAG, "Tapsell initialized");
             }
 
             @Override
             public void onInitializeFailed(AdNetworks adNetworks, AdNetworkError error) {
                 initialized = false;
+                Log.e(TAG, "Tapsell initialization failed: " + error.getErrorMessage());
             }
         });
     }
@@ -58,11 +62,13 @@ public class TapsellAdsPlugin extends Plugin {
                 TapsellPlus.showInterstitialAd(getActivity(), ad.getResponseId(), new AdShowListener() {
                     @Override
                     public void onClosed(TapsellPlusAdModel closedAd) {
+                        Log.i(TAG, "Interstitial closed");
                         call.resolve();
                     }
 
                     @Override
                     public void onError(TapsellPlusErrorModel error) {
+                        Log.e(TAG, "Interstitial display failed: " + error);
                         call.reject("Tapsell could not show the interstitial.");
                     }
                 });
@@ -70,6 +76,7 @@ public class TapsellAdsPlugin extends Plugin {
 
             @Override
             public void error(@NonNull String message) {
+                Log.e(TAG, "Interstitial request failed: " + message);
                 call.reject("Tapsell could not load an interstitial.");
             }
         });
