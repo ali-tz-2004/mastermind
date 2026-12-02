@@ -36,6 +36,7 @@ import {
 import { FaArrowLeft, FaCircleCheck } from "react-icons/fa6";
 import { calculateScore } from "../../utils/Score";
 import { getBestScore, updateBestScore } from "../../utils/BestScore";
+import { showTapsellInterstitial } from "../../utils/TapsellAds";
 
 interface GameProps {
   difficulty: Difficulty;
@@ -277,6 +278,16 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     fillPuzzleCells();
   };
 
+  const handlePlayAgain = async () => {
+    await showTapsellInterstitial();
+    playAgain();
+  };
+
+  const handleReturnToMenu = async () => {
+    await showTapsellInterstitial();
+    onBackToMenu();
+  };
+
   const getRandomColors = useCallback(
     (
       colorCount: number = countCellsChild,
@@ -413,8 +424,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
           <EndGame>
             <div className="gameOver">برنده شدید!</div>
             <div className="buttons">
-              <button onClick={playAgain}>بازی دوباره</button>
-              <button onClick={onBackToMenu}>بازگشت به منو</button>
+              <button onClick={handlePlayAgain}>بازی دوباره</button>
+              <button onClick={handleReturnToMenu}>بازگشت به منو</button>
             </div>
           </EndGame>
         ) : null}
@@ -424,8 +435,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
             <div className="gameOver">باختید!</div>
 
             <div className="buttons">
-              <button onClick={playAgain}>بازی دوباره</button>
-              <button onClick={onBackToMenu}>بازگشت به منو</button>
+              <button onClick={handlePlayAgain}>بازی دوباره</button>
+              <button onClick={handleReturnToMenu}>بازگشت به منو</button>
             </div>
           </EndGame>
         ) : null}

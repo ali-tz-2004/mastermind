@@ -1,0 +1,4 @@
+# Copy this file to android/tapsell.properties and fill in values from Tapsell.
+# Keep android/tapsell.properties local; it is ignored by Git.
+appKey=PASTE_TAPSELL_APP_KEY_HERE
+interstitialZoneId=PASTE_INTERSTITIAL_ZONE_ID_HERE
