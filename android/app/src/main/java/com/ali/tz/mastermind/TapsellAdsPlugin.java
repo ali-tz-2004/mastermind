@@ -1,6 +1,7 @@
 package com.ali.tz.mastermind;
 
 import androidx.annotation.NonNull;
+import android.util.Log;
 
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -18,7 +19,10 @@ import ir.tapsell.plus.model.TapsellPlusErrorModel;
 
 @CapacitorPlugin(name = "TapsellAds")
 public class TapsellAdsPlugin extends Plugin {
+    private static final String TAG = "TapsellAdsPlugin";
     private boolean initialized;
+    private boolean requestInProgress;
+    private String readyResponseId;
 
     @Override
     public void load() {
@@ -31,46 +35,69 @@ public class TapsellAdsPlugin extends Plugin {
             @Override
             public void onInitializeSuccess(AdNetworks adNetworks) {
                 initialized = true;
+                Log.i(TAG, "Tapsell initialized");
+                preloadInterstitial();
             }
 
             @Override
             public void onInitializeFailed(AdNetworks adNetworks, AdNetworkError error) {
                 initialized = false;
+                Log.e(TAG, "Tapsell initialization failed: " + error.getErrorMessage());
             }
         });
     }
 
     @PluginMethod
     public void showInterstitial(PluginCall call) {
-        String zoneId = BuildConfig.TAPSELL_INTERSTITIAL_ZONE_ID.trim();
-        if (!initialized) {
-            call.reject("Tapsell is not configured or has not initialized.");
-            return;
-        }
-        if (zoneId.isEmpty()) {
-            call.reject("Tapsell interstitial zone ID is missing.");
+        if (!initialized || readyResponseId == null) {
+            Log.i(TAG, "No preloaded interstitial is ready; skipping this ad");
+            call.resolve();
             return;
         }
 
+        String responseId = readyResponseId;
+        readyResponseId = null;
+        TapsellPlus.showInterstitialAd(getActivity(), responseId, new AdShowListener() {
+            @Override
+            public void onOpened(TapsellPlusAdModel ad) {
+                // Let the game continue its end-of-round action as soon as the ad opens.
+                call.resolve();
+            }
+
+            @Override
+            public void onClosed(TapsellPlusAdModel closedAd) {
+                Log.i(TAG, "Interstitial closed");
+                preloadInterstitial();
+            }
+
+            @Override
+            public void onError(TapsellPlusErrorModel error) {
+                Log.e(TAG, "Interstitial display failed: " + error);
+                call.reject("Tapsell could not show the interstitial.");
+                preloadInterstitial();
+            }
+        });
+    }
+
+    private void preloadInterstitial() {
+        String zoneId = BuildConfig.TAPSELL_INTERSTITIAL_ZONE_ID.trim();
+        if (!initialized || zoneId.isEmpty() || requestInProgress || readyResponseId != null) {
+            return;
+        }
+
+        requestInProgress = true;
         TapsellPlus.requestInterstitialAd(getActivity(), zoneId, new AdRequestCallback() {
             @Override
             public void response(TapsellPlusAdModel ad) {
-                TapsellPlus.showInterstitialAd(getActivity(), ad.getResponseId(), new AdShowListener() {
-                    @Override
-                    public void onClosed(TapsellPlusAdModel closedAd) {
-                        call.resolve();
-                    }
-
-                    @Override
-                    public void onError(TapsellPlusErrorModel error) {
-                        call.reject("Tapsell could not show the interstitial.");
-                    }
-                });
+                requestInProgress = false;
+                readyResponseId = ad.getResponseId();
+                Log.i(TAG, "Interstitial preloaded");
             }
 
             @Override
             public void error(@NonNull String message) {
-                call.reject("Tapsell could not load an interstitial.");
+                requestInProgress = false;
+                Log.e(TAG, "Interstitial preload failed: " + message);
             }
         });
     }

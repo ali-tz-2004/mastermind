@@ -278,13 +278,13 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     fillPuzzleCells();
   };
 
-  const handlePlayAgain = async () => {
-    await showTapsellInterstitial();
+  const handlePlayAgain = () => {
+    void showTapsellInterstitial();
     playAgain();
   };
 
-  const handleReturnToMenu = async () => {
-    await showTapsellInterstitial();
+  const handleReturnToMenu = () => {
+    void showTapsellInterstitial();
     onBackToMenu();
   };
 
