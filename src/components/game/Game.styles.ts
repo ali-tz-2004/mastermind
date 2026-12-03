@@ -140,17 +140,18 @@ export const Nut = styled.div<INut>`
   &::after {
     content: "";
     position: absolute;
-    inset: -7px;
-    border: 2px dashed transparent;
-    border-radius: 6px;
+    inset: -5px;
+    border: 1.5px dashed transparent;
+    border-radius: 50%;
     pointer-events: none;
+    transition: border 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   }
 
   ${({ $isTarget }) =>
     $isTarget &&
     `
       &::after {
-        border-color: #27bad4;
+        border-color: rgba(39, 186, 212, 0.72);
       }
     `}
 
@@ -158,8 +159,9 @@ export const Nut = styled.div<INut>`
     $isFocused &&
     `
       &::after {
-        border: 2px solid #fff;
-        box-shadow: 0 0 0 2px #27bad4;
+        border: 1.5px solid #8cebf7;
+        box-shadow: 0 0 5px 1px rgba(39, 186, 212, 0.58);
+        transform: scale(1.08);
       }
     `}
 
