@@ -7,6 +7,7 @@ import { Colors, ColorsResult } from "../../utils/Models";
 
 interface INut {
   backgroundColorCell?: Colors;
+  $isTarget?: boolean;
 }
 
 interface INutResult {
@@ -103,6 +104,19 @@ export const NutsSmall = styled.div`
 `;
 
 export const Nut = styled.div<INut>`
+  position: relative;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  outline: none !important;
+
+  &:focus,
+  &:focus-visible,
+  &:active {
+    outline: none !important;
+  }
+
   height: 20px;
   width: 20px;
 
@@ -131,6 +145,24 @@ export const Nut = styled.div<INut>`
         2px 2px 5px 1px #000;
 
       border: 0 solid ${backgroundColorCell};
+    `}
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1.5px dashed transparent;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: border 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+
+  ${({ $isTarget }) =>
+    $isTarget &&
+    `
+      &::after {
+        border-color: rgba(39, 186, 212, 0.72);
+      }
     `}
 
   cursor: pointer;
@@ -235,7 +267,7 @@ export const TagCell = styled.input<ITagCell>`
   }
 
   &:checked {
-    outline: 5px solid #27bad4;
+    outline: 2px solid #27bad4;
   }
 `;
 

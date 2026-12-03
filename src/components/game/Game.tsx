@@ -364,6 +364,9 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
                 y.mainCells.map((x, indexChild) => (
                   <Nut
                     key={x.Index}
+                    $isTarget={
+                      y.index === level && !x.StatusColor && !y.isDone
+                    }
                     backgroundColorCell={x.StatusColor}
                     onClick={() =>
                       fillSelectCell(index, indexParent, indexChild)
