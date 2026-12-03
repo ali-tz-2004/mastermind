@@ -106,6 +106,10 @@ export const NutsSmall = styled.div`
 
 export const Nut = styled.div<INut>`
   position: relative;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
 
   height: 20px;
   width: 20px;
