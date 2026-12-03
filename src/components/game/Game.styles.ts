@@ -267,7 +267,7 @@ export const TagCell = styled.input<ITagCell>`
   }
 
   &:checked {
-    outline: 5px solid #27bad4;
+    outline: 2px solid #27bad4;
   }
 `;
 
