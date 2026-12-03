@@ -24,8 +24,8 @@ android {
         applicationId "com.ali.tz.mastermind"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0"
+        versionCode 3
+        versionName "1.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "TAPSELL_APP_KEY", buildConfigString(tapsellProperties.getProperty('appKey', ''))
         buildConfigField "String", "TAPSELL_INTERSTITIAL_ZONE_ID", buildConfigString(tapsellProperties.getProperty('interstitialZoneId', ''))

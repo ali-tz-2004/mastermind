@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Difficulty } from "../../utils/Models";
 import HelpModal from "../help-modal/HelpModal";
 import {
@@ -11,6 +11,12 @@ import {
 } from "./MainMenu.styles";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
+import UpdateNotice from "../update-notice/UpdateNotice";
+import {
+  checkForAppUpdate,
+  dismissAppUpdate,
+  openBazaarUpdatePage,
+} from "../../utils/AppUpdate";
 
 interface MainMenuProps {
   difficulty: Difficulty;
@@ -24,10 +30,33 @@ function MainMenu({
   onStartGame,
 }: MainMenuProps) {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [updateVersionCode, setUpdateVersionCode] = useState<number | null>(
+    null,
+  );
   const difficultyLabels: Record<Difficulty, string> = {
     easy: "آسان",
     normal: "متوسط",
     hard: "سخت",
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    checkForAppUpdate().then((versionCode) => {
+      if (isMounted && versionCode !== null) {
+        setUpdateVersionCode(versionCode);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleDismissUpdate = () => {
+    if (updateVersionCode !== null) {
+      dismissAppUpdate(updateVersionCode);
+    }
+    setUpdateVersionCode(null);
   };
 
   const handleDifficulty = () => {
@@ -72,6 +101,12 @@ function MainMenu({
         )}
       </MenuButtons>
       <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+      {updateVersionCode !== null && (
+        <UpdateNotice
+          onDismiss={handleDismissUpdate}
+          onUpdate={() => void openBazaarUpdatePage()}
+        />
+      )}
     </MainMenuContainer>
   );
 }
