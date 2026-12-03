@@ -8,7 +8,6 @@ import { Colors, ColorsResult } from "../../utils/Models";
 interface INut {
   backgroundColorCell?: Colors;
   $isTarget?: boolean;
-  $isFocused?: boolean;
 }
 
 interface INutResult {
@@ -106,10 +105,17 @@ export const NutsSmall = styled.div`
 
 export const Nut = styled.div<INut>`
   position: relative;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent !important;
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
+  outline: none !important;
+
+  &:focus,
+  &:focus-visible,
+  &:active {
+    outline: none !important;
+  }
 
   height: 20px;
   width: 20px;
@@ -156,16 +162,6 @@ export const Nut = styled.div<INut>`
     `
       &::after {
         border-color: rgba(39, 186, 212, 0.72);
-      }
-    `}
-
-  ${({ $isFocused }) =>
-    $isFocused &&
-    `
-      &::after {
-        border: 1.5px solid #8cebf7;
-        box-shadow: 0 0 5px 1px rgba(39, 186, 212, 0.58);
-        transform: scale(1.08);
       }
     `}
 

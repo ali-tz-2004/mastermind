@@ -43,11 +43,6 @@ interface GameProps {
   onBackToMenu: () => void;
 }
 
-interface CellFocus {
-  row: number;
-  cell: number;
-}
-
 const Game = ({ difficulty, onBackToMenu }: GameProps) => {
   const countCellsChild = 4;
 
@@ -59,7 +54,6 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
   const [checked, setChecked] = useState<ICheck[]>([]);
 
   const [selectedKey, setSelectedKey] = useState<number>();
-  const [selectedCell, setSelectedCell] = useState<CellFocus>();
   const [gameOver, setGameOver] = useState<GameOver>(GameOver.Playing);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [score, setScore] = useState<number>(0);
@@ -109,8 +103,6 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     if (temp[index][indexParent].isDone) return;
 
     if (temp[index][indexParent].index > level) return;
-
-    setSelectedCell({ row: index, cell: indexChild });
 
     temp[index][indexParent].mainCells[indexChild].StatusColor =
       colorCell?.value;
@@ -253,7 +245,6 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     }
 
     setLevel(level + 1);
-    setSelectedCell(undefined);
   };
 
   const reset = () => {
@@ -275,7 +266,6 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     setChecked(tempCheck);
 
     setSelectedKey(undefined);
-    setSelectedCell(undefined);
   };
 
   const playAgain = () => {
@@ -376,10 +366,6 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
                     key={x.Index}
                     $isTarget={
                       y.index === level && !x.StatusColor && !y.isDone
-                    }
-                    $isFocused={
-                      selectedCell?.row === index &&
-                      selectedCell?.cell === indexChild
                     }
                     backgroundColorCell={x.StatusColor}
                     onClick={() =>
