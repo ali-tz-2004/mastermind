@@ -32,6 +32,7 @@ import {
   EndGame,
   BackButton,
   Score,
+  GameGuide,
 } from "./Game.styles";
 import { FaArrowLeft, FaCircleCheck } from "react-icons/fa6";
 import { calculateScore } from "../../utils/Score";
@@ -41,6 +42,11 @@ import { showTapsellInterstitial } from "../../utils/TapsellAds";
 interface GameProps {
   difficulty: Difficulty;
   onBackToMenu: () => void;
+}
+
+interface CellFocus {
+  row: number;
+  cell: number;
 }
 
 const Game = ({ difficulty, onBackToMenu }: GameProps) => {
@@ -54,6 +60,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
   const [checked, setChecked] = useState<ICheck[]>([]);
 
   const [selectedKey, setSelectedKey] = useState<number>();
+  const [selectedCell, setSelectedCell] = useState<CellFocus>();
+  const [interactionHint, setInteractionHint] = useState("");
   const [gameOver, setGameOver] = useState<GameOver>(GameOver.Playing);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [score, setScore] = useState<number>(0);
@@ -81,6 +89,7 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
       const cell = ColorsCells.find((x) => x.key === key);
       setColorCell(cell);
       setSelectedKey(key);
+      setInteractionHint("حالا یکی از خانه‌های خط‌چین را لمس کن.");
     }
   };
 
@@ -102,10 +111,16 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
 
     if (temp[index][indexParent].isDone) return;
 
-    if (temp[index][indexParent].index > level) return;
+    if (temp[index][indexParent].index !== level) return;
 
-    temp[index][indexParent].mainCells[indexChild].StatusColor =
-      colorCell?.value;
+    setSelectedCell({ row: index, cell: indexChild });
+
+    if (!colorCell) {
+      setInteractionHint("اول یکی از رنگ‌های پایین صفحه را انتخاب کن.");
+      return;
+    }
+
+    temp[index][indexParent].mainCells[indexChild].StatusColor = colorCell.value;
 
     const isChecked = temp[index][indexParent].mainCells.some(
       (x) => !x.StatusColor,
@@ -115,6 +130,9 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
       temp[index][indexParent].isFill = true;
       showActiveChecked(temp[index][indexParent].index);
       setIndexCell(index);
+      setInteractionHint("حدست آماده است؛ دکمهٔ تیک را برای بررسی بزن.");
+    } else {
+      setInteractionHint("خانه پر شد؛ خانه‌های خط‌چین باقی‌مانده را انتخاب کن.");
     }
 
     setCells(temp);
@@ -160,7 +178,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
         visible: false,
       });
 
-      marginCount += 40;
+      // Rows are 44px tall with a 4px gap in the mobile-friendly board.
+      marginCount += 48;
     }
 
     setChecked(tempCheck);
@@ -245,6 +264,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     }
 
     setLevel(level + 1);
+    setSelectedCell(undefined);
+    setInteractionHint("رنگ بعدی را انتخاب کن و خانه‌های خط‌چین را پر کن.");
   };
 
   const reset = () => {
@@ -266,6 +287,8 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     setChecked(tempCheck);
 
     setSelectedKey(undefined);
+    setSelectedCell(undefined);
+    setInteractionHint("اول یک رنگ انتخاب کن، بعد خانه‌های خط‌چین را پر کن.");
   };
 
   const playAgain = () => {
@@ -326,6 +349,20 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
     fillPuzzleCells();
   }, [fillDesignCells, fillPuzzleCells]);
 
+  const activeRow = cells
+    .flat()
+    .find((row) => row.index === level && !row.isDone);
+  const activeRowIsComplete =
+    activeRow?.mainCells.every((cell) => Boolean(cell.StatusColor)) ?? false;
+  const colorLabels: Record<Colors, string> = {
+    [Colors.Red]: "قرمز",
+    [Colors.Green]: "سبز",
+    [Colors.White]: "سفید",
+    [Colors.Blue]: "آبی",
+    [Colors.Yellow]: "زرد",
+    [Colors.Black]: "مشکی",
+  };
+
   return (
     <Main>
       <Panel>
@@ -354,21 +391,46 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
             {cellsPuzzle.map((x) => (
               <Nut
                 key={x.index}
+                type="button"
+                $isSecret
+                disabled
+                aria-label={`رنگ مخفی ${x.index + 1}`}
                 backgroundColorCell={
                   gameOver === GameOver.Playing ? undefined : x.StatusColor
                 }
-              ></Nut>
+              />
             ))}
             {cells?.map((z, index) =>
               z.map((y, indexParent) =>
                 y.mainCells.map((x, indexChild) => (
                   <Nut
                     key={x.Index}
+                    type="button"
+                    disabled={
+                      y.isDone ||
+                      y.index !== level ||
+                      gameOver !== GameOver.Playing
+                    }
+                    $isTarget={
+                      !y.isDone &&
+                      y.index === level &&
+                      !x.StatusColor &&
+                      gameOver === GameOver.Playing
+                    }
+                    $isFocused={
+                      selectedCell?.row === index &&
+                      selectedCell?.cell === indexChild
+                    }
+                    aria-label={`تلاش ${y.index}، خانه ${indexChild + 1}، ${x.StatusColor ? colorLabels[x.StatusColor] : "خالی"}`}
+                    aria-pressed={
+                      selectedCell?.row === index &&
+                      selectedCell?.cell === indexChild
+                    }
                     backgroundColorCell={x.StatusColor}
                     onClick={() =>
                       fillSelectCell(index, indexParent, indexChild)
                     }
-                  ></Nut>
+                  />
                 )),
               ),
             )}
@@ -377,9 +439,11 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
               {checked.map((x) =>
                 x.visible ? (
                   <IconImage
+                    type="button"
                     bottom={x.margin}
                     onClick={() => onCheck(x.index)}
                     key={x.index}
+                    aria-label={`بررسی تلاش ${x.index}`}
                   >
                     <FaCircleCheck color="#a52a2a" size={20} />
                   </IconImage>
@@ -416,10 +480,21 @@ const Game = ({ difficulty, onBackToMenu }: GameProps) => {
               key={x.key}
               color={x.value}
               checked={selectedKey === x.key}
+              aria-label={`انتخاب رنگ ${colorLabels[x.value]}`}
               onChange={(e) => SelectCell(e.target.checked, x.key)}
             ></TagCell>
           ))}
         </TagsPanel>
+        {gameOver === GameOver.Playing && (
+          <GameGuide role="status" aria-live="polite">
+            {interactionHint ||
+              (activeRowIsComplete
+                ? "حدست آماده است؛ دکمهٔ تیک را برای بررسی بزن."
+                : colorCell
+                  ? "حالا یکی از خانه‌های خط‌چین را لمس کن."
+                  : "اول یک رنگ انتخاب کن، بعد خانه‌های خط‌چین را پر کن.")}
+          </GameGuide>
+        )}
         {gameOver === GameOver.Win ? (
           <EndGame>
             <div className="gameOver">برنده شدید!</div>

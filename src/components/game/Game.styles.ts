@@ -7,6 +7,9 @@ import { Colors, ColorsResult } from "../../utils/Models";
 
 interface INut {
   backgroundColorCell?: Colors;
+  $isTarget?: boolean;
+  $isFocused?: boolean;
+  $isSecret?: boolean;
 }
 
 interface INutResult {
@@ -53,89 +56,129 @@ export const Main = styled.div`
   justify-content: center;
   align-items: center;
 
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 76px 12px 24px;
 `;
 
 export const Panel = styled.div`
-  width: 300px;
+  width: min(100%, 380px);
 
   background-image: url(${imgPanel});
 
-  padding: 20px;
+  padding: 16px;
+  border-radius: 16px;
 
-  box-shadow: 10px 10px 30px 10px #000000cc;
+  box-shadow: 0 16px 38px 8px #000000cc;
 
   position: relative;
 
-  outline: 5px solid #ffffff54;
+  outline: 2px solid #ffffff54;
+
+  @media (max-height: 700px) {
+    margin-top: 12px;
+    margin-bottom: 12px;
+  }
 `;
 
 export const PlayGame = styled.div`
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  align-items: start;
+  gap: 4px;
 `;
 
 export const Nuts = styled.div`
   display: grid;
 
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
 
-  row-gap: 20px;
-  column-gap: 10px;
+  row-gap: 4px;
+  column-gap: 2px;
 
-  padding: 10px;
+  padding: 4px 0;
+  position: relative;
 `;
 
 export const NutsSmall = styled.div`
   display: grid;
 
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 10px);
+  justify-content: center;
+  gap: 26px 3px;
 
-  row-gap: 25px;
-  column-gap: 10px;
-
-  padding: 10px;
-  padding-top: 53px;
+  width: 54px;
+  padding-top: 54px;
 
   .empty {
     opacity: 0;
   }
 `;
 
-export const Nut = styled.div<INut>`
-  height: 20px;
-  width: 20px;
+export const Nut = styled.button<INut>`
+  appearance: none;
+  width: ${({ $isSecret }) => ($isSecret ? "30px" : "44px")};
+  height: ${({ $isSecret }) => ($isSecret ? "30px" : "44px")};
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
 
-  border-radius: 50%;
-
-  background-image: url(${imgBackground});
-
-  box-shadow:
-    inset 5px 5px 5px 2px #000,
-    2px 2px 5px 1px #000000;
-
-  border: 3.5px solid #00000030;
-
-  transition:
-    background-color 0.3s,
-    box-shadow 0.3s,
-    border 0.3s;
+  &::before {
+    content: "";
+    display: block;
+    width: ${({ $isSecret }) => ($isSecret ? "25px" : "26px")};
+    height: ${({ $isSecret }) => ($isSecret ? "25px" : "26px")};
+    border: 3px solid #00000030;
+    border-radius: 50%;
+    background-image: url(${imgBackground});
+    box-shadow: inset 4px 4px 5px 2px #000, 2px 2px 5px 1px #000000a8;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
 
   ${({ backgroundColorCell }) =>
     backgroundColorCell &&
     `
-      background: #fff;
-
-      box-shadow:
-        inset -2px -2px 5px 6px ${backgroundColorCell},
-        2px 2px 5px 1px #000;
-
-      border: 0 solid ${backgroundColorCell};
+      &::before {
+        border-color: transparent;
+        background: radial-gradient(circle at 35% 30%, #ffffffb0 0%, ${backgroundColorCell} 38%, ${backgroundColorCell} 72%, #151515 100%);
+        box-shadow: inset -2px -2px 5px 1px #00000066, 2px 2px 5px 1px #000;
+      }
     `}
 
-  cursor: pointer;
+  ${({ $isTarget }) =>
+    $isTarget &&
+    `
+      border: 2px dashed #44d8ed;
+      background: #27bad41c;
+    `}
 
-  color: white;
+  ${({ $isFocused }) =>
+    $isFocused &&
+    `
+      border: 2px solid #ffffff;
+      background: #27bad433;
+      box-shadow: 0 0 0 2px #27bad4;
+    `}
+
+  &:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:not(:disabled):active::before {
+    transform: scale(0.86);
+  }
 `;
 
 export const NutSmall = styled.div<INutResult>`
@@ -194,30 +237,29 @@ export const Tag = styled.div`
 `;
 
 export const TagsPanel = styled.div`
-  height: 50px;
+  min-height: 58px;
   width: 100%;
 
   background-image: url(${imgPanel});
 
   box-shadow: inset 3px 3px 5px 1px ${shadowColor};
 
-  top: 25px;
-  left: 20px;
-
-  margin-top: 20px;
+  margin-top: 12px;
 
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-
-  padding: 20px;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
 `;
 
 export const TagCell = styled.input<ITagCell>`
   all: unset;
 
-  height: 20px;
-  width: 20px;
+  appearance: none;
+  height: clamp(34px, 11vw, 40px);
+  width: clamp(34px, 11vw, 40px);
 
   border-radius: 50%;
 
@@ -225,6 +267,7 @@ export const TagCell = styled.input<ITagCell>`
 
   box-shadow: ${({ color }) =>
     `inset -2px -2px 5px 6px ${color}, 2px 2px 5px 1px #000`};
+  border: 2px solid rgba(255, 255, 255, 0.22);
 
   cursor: pointer;
 
@@ -235,26 +278,58 @@ export const TagCell = styled.input<ITagCell>`
   }
 
   &:checked {
-    outline: 5px solid #27bad4;
+    outline: 3px solid #4ce3fa;
+    outline-offset: 2px;
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
   }
 `;
 
-export const Check = styled.button`
+export const GameGuide = styled.p`
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(68, 216, 237, 0.48);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  direction: rtl;
+`;
+
+export const Check = styled.div`
   position: absolute;
 
   right: 10px;
-  bottom: 89px;
+  bottom: 86px;
 `;
 
-export const IconImage = styled.div<IIconImage>`
+export const IconImage = styled.button<IIconImage>`
   position: absolute;
 
   bottom: ${({ bottom }) => `${bottom}px`};
-  right: 120px;
+  right: 112px;
 
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #a52a2a, 0 3px 8px #000;
+
+  &:focus-visible {
+    outline: 3px solid #44d8ed;
+    outline-offset: 3px;
+  }
 `;
 
 export const EndGame = styled.div`
